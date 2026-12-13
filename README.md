@@ -7,9 +7,20 @@
 
 ## Data sources
 
-- MusicBrainz PostgreSQL: artist metadata, tags, origin, type and ratings.
+- MusicBrainz PostgreSQL: artist metadata, tags, origin, type, record-label relationships and ratings.
 - Koito: personal artist list and personal listen counts.
 - ListenBrainz: global artist popularity only.
+
+
+## Major-label filter
+
+The major-label filter uses MusicBrainz artist-label `recording contract` relationships.
+It starts from the three major groups (Universal Music Group, Sony Music Entertainment,
+and Warner Music Group), then follows MusicBrainz label-label `label ownership` and
+`imprint` relationships to include subsidiary labels and imprints. The result depends
+on the relationships present in your local MusicBrainz database; incomplete or missing
+relationships will not be inferred from outside corporate directories. Historical
+relationships are treated as qualifying as well.
 
 ## Environment
 

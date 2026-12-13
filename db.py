@@ -78,6 +78,50 @@ def search_artists(conn, p):
         clauses.append("atp.name = %s")
         args.append(p["artist_type"])
 
+    major_label_filter = p.get("major_label_filter", "Any")
+    major_label_roots = [
+        "universal music group",
+        "sony music entertainment",
+        "warner music group",
+    ]
+    if major_label_filter in ("Only major-label artists", "Exclude major-label artists"):
+        major_label_exists = """
+            EXISTS (
+                WITH RECURSIVE major_label_tree(label_id) AS (
+                    SELECT l0.id
+                    FROM label l0
+                    WHERE lower(l0.name) = ANY(%s)
+
+                    UNION
+
+                    SELECT child_link.entity1
+                    FROM major_label_tree parent_label
+                    JOIN l_label_label child_link
+                        ON child_link.entity0 = parent_label.label_id
+                    JOIN link label_relation
+                        ON label_relation.id = child_link.link
+                    JOIN link_type label_relation_type
+                        ON label_relation_type.id = label_relation.link_type
+                       AND label_relation_type.name IN ('label ownership', 'imprint')
+                )
+                SELECT 1
+                FROM l_artist_label artist_label_link
+                JOIN link artist_label_relation
+                    ON artist_label_relation.id = artist_label_link.link
+                JOIN link_type artist_label_relation_type
+                    ON artist_label_relation_type.id = artist_label_relation.link_type
+                   AND artist_label_relation_type.name = 'recording contract'
+                JOIN major_label_tree major_label
+                    ON major_label.label_id = artist_label_link.entity1
+                WHERE artist_label_link.entity0 = a.id
+            )
+        """
+        if major_label_filter == "Only major-label artists":
+            clauses.append(major_label_exists)
+        else:
+            clauses.append(f"NOT ({major_label_exists})")
+        args.append(major_label_roots)
+
     if p.get("europe") is not None:
         if p["europe"]:
             clauses.append("origin_country.code = ANY(%s)")

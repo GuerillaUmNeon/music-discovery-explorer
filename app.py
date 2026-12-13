@@ -55,6 +55,15 @@ with st.sidebar:
         "Geography", ["Anywhere", "Europe only", "Outside Europe"]
     )
     artist_type = st.selectbox("Artist type", ["Any", "Group", "Person"])
+    major_label_filter = st.selectbox(
+        "Major-label affiliation",
+        ["Any", "Only major-label artists", "Exclude major-label artists"],
+        help=(
+            "Uses MusicBrainz recording-contract relationships with Universal Music Group, "
+            "Sony Music Entertainment, or Warner Music Group. Includes labels linked "
+            "under those groups through MusicBrainz subsidiary and imprint relationships."
+        ),
+    )
 
     st.subheader("Band / artist formation year")
     current_year = date.today().year
@@ -243,6 +252,7 @@ if run:
                 "Group": "Group",
                 "Person": "Person",
             }[artist_type],
+            "major_label_filter": major_label_filter,
             "genres": selected_genres,
             "genre_mode": genre_mode,
             "min_tag_count": int(min_tag_count),
