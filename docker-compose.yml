@@ -1,0 +1,17 @@
+services:
+  music-discovery:
+    build: .
+    container_name: music-discovery-explorer
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - default
+      - musicbrainz
+
+networks:
+  musicbrainz:
+    external: true
+    name: musicbrainz-docker_default
